@@ -28,8 +28,7 @@ def read_state():
         return {}
 
 def write_hosts(enabled):
-    original = HOSTS.read_text()
-    lines = original.splitlines()
+    lines = HOSTS.read_text().splitlines()
     kept, inside = [], False
     for line in lines:
         if line.strip() == BEGIN:
@@ -58,14 +57,16 @@ def start():
     if state.get("phase") == "focus" and state.get("ends", 0) > time.time():
         print(json.dumps({"ok": True, "already_active": True}))
         return
-    write_hosts(True)
     now = int(time.time())
-    STATE.write_text(json.dumps({"phase": "focus", "started": now, "ends": now + FOCUS_SECONDS}))
+    ends = now + FOCUS_SECONDS
+    # Schedule fail-open cleanup before editing /etc/hosts.
     subprocess.run([
         "systemd-run", "--quiet", "--unit=omarchy-deep-work-unblock",
         "--on-active=90min", "/usr/local/libexec/omarchy-deep-work-root", "unblock"
     ], check=True)
-    print(json.dumps({"ok": True, "active": True, "ends": now + FOCUS_SECONDS}))
+    write_hosts(True)
+    STATE.write_text(json.dumps({"phase": "focus", "started": now, "ends": ends}))
+    print(json.dumps({"ok": True, "active": True, "ends": ends}))
 
 def status():
     state = read_state()
