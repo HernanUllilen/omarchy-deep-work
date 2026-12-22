@@ -9,13 +9,13 @@ BarWidget {
 
   property bool active: false
   property int remaining: 0
-  property string statusText: "OFF"
 
   implicitWidth: button.implicitWidth
   implicitHeight: button.implicitHeight
 
   function refreshStatus() {
-    if (!statusProc.running) statusProc.running = true
+    if (!statusProc.running)
+      statusProc.running = true
   }
 
   Process {
@@ -28,11 +28,9 @@ BarWidget {
           const data = JSON.parse(text)
           root.active = data.active === true
           root.remaining = Math.max(0, Number(data.remaining || 0))
-          root.statusText = data.phase || (root.active ? "FOCUS" : "OFF")
-        } catch (e) {
+        } catch (error) {
           root.active = false
           root.remaining = 0
-          root.statusText = "SETUP"
         }
       }
     }
@@ -60,7 +58,7 @@ BarWidget {
       ? "FOCUS " + Math.floor(root.remaining / 60).toString().padStart(2, "0") + ":" + (root.remaining % 60).toString().padStart(2, "0")
       : "DEEP WORK"
     tooltipText: root.active
-      ? "Focus session active — automatic unlock at zero"
+      ? "Focus session active — unlocks automatically at zero"
       : "Start a 90-minute focus session"
     onPressed: function(buttonCode) {
       if (buttonCode === Qt.LeftButton && !root.active && !startProc.running)
