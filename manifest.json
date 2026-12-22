@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.hernanullilen.deep-work",
+  "name": "Omarchy Deep Work",
+  "version": "0.1.0",
+  "author": "HernanUllilen",
+  "license": "MIT",
+  "description": "Timed focus sessions with a Quickshell bar countdown and system-wide hosts-based website blocking.",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "Deep Work",
+    "category": "Productivity",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}
