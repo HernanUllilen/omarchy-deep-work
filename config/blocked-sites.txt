@@ -1,0 +1,15 @@
+# One hostname per line. Add or remove domains before running install.sh.
+# Hosts-file blocking is system-wide for browsers that use the system resolver.
+# Disable browser DNS-over-HTTPS / Secure DNS to prevent resolver bypass.
+youtube.com
+youtu.be
+reddit.com
+old.reddit.com
+facebook.com
+instagram.com
+tiktok.com
+x.com
+twitter.com
+twitch.tv
+netflix.com
+discord.com
