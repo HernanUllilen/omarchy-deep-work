@@ -1,0 +1,10 @@
+[Unit]
+Description=Remove stale Omarchy Deep Work website blocks after boot
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/libexec/omarchy-deep-work-root unblock
+
+[Install]
+WantedBy=multi-user.target
