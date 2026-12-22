@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT_HELPER="/usr/local/libexec/omarchy-deep-work-root"
+case "${1:-status}" in
+  start)
+    exec sudo -n "$ROOT_HELPER" start
+    ;;
+  status)
+    exec sudo -n "$ROOT_HELPER" status
+    ;;
+  *)
+    echo "Usage: omarchy-deep-work {start|status}" >&2
+    exit 2
+    ;;
+esac
