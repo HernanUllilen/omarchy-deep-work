@@ -174,7 +174,7 @@ BarWidget {
     anchor.edges: Edges.Bottom | Edges.Right
     anchor.gravity: Edges.Bottom | Edges.Right
     implicitWidth: 390
-    implicitHeight: 700
+    implicitHeight: 500
     visible: false
     grabFocus: true
     color: "transparent"
