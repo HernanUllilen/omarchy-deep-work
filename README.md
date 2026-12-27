@@ -4,12 +4,15 @@ A Quickshell bar widget and system-wide timed website blocker for Omarchy 4.6+.
 
 ## Features
 
-- Countdown in the Omarchy bar.
-- Start with `SUPER + SHIFT + H` or click the bar widget.
-- 90-minute focus session; no cancel action is exposed during a session.
-- Automatic website unblock after 90 minutes.
-- Hosts-file blocking for browsers using the system resolver.
-- Boot recovery removes a stale block after an unexpected reboot.
+- Click the bar widget to open a control panel.
+- Start and stop focus sessions from the panel or with `SUPER + SHIFT + H`.
+- Configure focus (1-240 minutes) and rest (1-60 minutes) durations.
+- Automatically alternate focus and rest; automatic cycles can be disabled.
+- Manage the blocked-domain list with individual switches, add, and remove actions.
+- Countdown and current phase in the Omarchy bar.
+- Automatic website unblock during breaks and when a session ends.
+- Boot recovery removes stale blocks after an unexpected reboot.
+- Hosts-file blocking for browsers that use the system resolver.
 
 ## Requirements
 
@@ -25,7 +28,7 @@ omarchy plugin add https://github.com/HernanUllilen/omarchy-deep-work.git --enab
 
 The plugin runs inside the Omarchy shell as your user. Review the QML before installing; shell plugins are not sandboxed.
 
-## Install the system helper and shortcut
+## Install/update the system helper and shortcut
 
 Clone this repository, inspect the scripts, then run:
 
@@ -33,15 +36,15 @@ Clone this repository, inspect the scripts, then run:
 ./install/install.sh
 ```
 
-This step asks for administrator authentication. It installs a root-owned helper, a narrowly scoped sudoers rule, a boot-recovery service, the domain list, and the Hyprland shortcut. The root helper accepts only fixed commands; it does not accept arbitrary shell input.
+This installs a root-owned helper, a narrowly scoped sudoers rule, a boot-recovery service, and the Hyprland shortcut. The root helper accepts only fixed commands; it does not accept arbitrary shell input.
 
-Reload Hyprland after installation. Start with `SUPER + SHIFT + H`; click the bar widget to start as well.
+Reload Hyprland after installation. The shortcut `SUPER + SHIFT + H` starts a session. Click the bar widget to open the full control panel.
 
 ## Website blocking limitations
 
 The helper edits only the marked section in `/etc/hosts`. Blocking is system-wide for browsers using the system resolver. DNS-over-HTTPS / Secure DNS can bypass hosts-file blocking; disable it in Brave and LibreWolf if you want this block to apply there. Hosts-file blocking is not tamper-proof against an administrator.
 
-Edit `config/blocked-sites.txt` before installing to customize domains. Re-run the installer to deploy changes.
+The panel stores personal settings in `~/.config/omarchy-deep-work/config.json`. Domains enabled in the panel are blocked during focus and automatically unblocked during rest. Changes are saved for future sessions.
 
 ## Uninstall
 
