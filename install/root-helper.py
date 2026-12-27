@@ -27,16 +27,26 @@ def valid_domains(values):
 def user_config():
     uid = int(os.environ.get("SUDO_UID", os.getuid()))
     home = pathlib.Path(pwd.getpwuid(uid).pw_dir)
+    config_path = home / ".config/omarchy-deep-work/config.json"
     try:
-        data = json.loads((home / ".config/omarchy-deep-work/config.json").read_text())
+        data = json.loads(config_path.read_text())
     except (OSError, json.JSONDecodeError):
         data = {}
+    if not config_path.exists():
+        defaults = pathlib.Path("/etc/omarchy-deep-work/blocked-sites.txt")
+        default_sites = []
+        if defaults.exists():
+            for raw in defaults.read_text().splitlines():
+                domain = raw.strip().lower().removeprefix("*.")
+                if domain:
+                    default_sites.append({"domain": domain, "enabled": True})
+        data["sites"] = default_sites
     focus = max(1, min(240, int(data.get("focus_minutes", 90))))
     rest = max(1, min(60, int(data.get("rest_minutes", 15))))
     return {
         "focus_minutes": focus,
         "rest_minutes": rest,
-        "auto_cycle": data.get("auto_cycle") is True,
+        "auto_cycle": data.get("auto_cycle", True) is True,
         "sites": valid_domains(data.get("sites", [])),
     }
 
