@@ -80,12 +80,17 @@ def write_hosts(enabled, domains=None):
     HOSTS.write_text("\n".join(kept).rstrip() + "\n")
 
 def cancel_timer():
-    subprocess.run(["systemctl", "stop", "omarchy-deep-work-next.timer"], check=False)
-
-def schedule_next(seconds):
-    cancel_timer()
     subprocess.run([
-        "systemd-run", "--quiet", "--unit=omarchy-deep-work-next",
+        "systemctl", "stop",
+        "omarchy-deep-work-focus.timer",
+        "omarchy-deep-work-rest.timer",
+    ], check=False)
+
+def schedule_next(seconds, phase):
+    cancel_timer()
+    unit = "omarchy-deep-work-" + phase
+    subprocess.run([
+        "systemd-run", "--quiet", f"--unit={unit}",
         f"--on-active={max(1, int(seconds))}s", "--collect",
         "/usr/local/libexec/omarchy-deep-work-root", "advance"
     ], check=True)
