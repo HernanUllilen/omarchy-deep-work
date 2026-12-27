@@ -57,8 +57,8 @@ BarWidget {
   }
 
   function addSite() {
-    const domain = newDomain.trim().toLowerCase().replace(/^https?:\\/\\//, "").split("/")[0]
-    if (!domain || !/^(?:[a-z0-9-]+\\.)+[a-z]{2,63}$/.test(domain))
+    const domain = newDomain.trim().toLowerCase().replace(/^https?:\/\//, "").split("/")[0]
+    if (!domain || !/^(?:[a-z0-9-]+\.)+[a-z]{2,63}$/.test(domain))
       return
     for (let i = 0; i < sites.length; i++)
       if (sites[i].domain === domain) return
