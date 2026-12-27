@@ -83,7 +83,7 @@ def cancel_timer():
     subprocess.run([
         "systemctl", "stop",
         "omarchy-deep-work-focus.timer",
-        "omarchy-deep-work-rest.timer",
+        "omarchy-deep-work-rest.timer",\n        "omarchy-deep-work-unblock.timer",
     ], check=False)
 
 def schedule_next(seconds, phase):
