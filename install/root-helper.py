@@ -114,7 +114,7 @@ def start():
         "ends": now + seconds,
         **config,
     }
-    schedule_next(seconds)
+    schedule_next(seconds, "focus")
     write_hosts(True, state["sites"])
     write_state(state)
     print(json.dumps({"ok": True, "active": True, "phase": "FOCUS", "ends": state["ends"]}))
@@ -137,7 +137,7 @@ def advance():
         return
     state["ends"] = now + seconds
     write_state(state)
-    schedule_next(seconds)
+    schedule_next(seconds, state["phase"])
 
 def status():
     state = read_state()
