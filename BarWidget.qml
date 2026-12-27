@@ -181,9 +181,9 @@ BarWidget {
 
     Rectangle {
       anchors.fill: parent
-      radius: 5
-      color: "#101010"
-      border.color: "#f08c24"
+      radius: 12
+      color: "#191b22"
+      border.color: "#343944"
       border.width: 1
 
       Flickable {
