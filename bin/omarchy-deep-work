@@ -1,15 +1,69 @@
-#!/usr/bin/env bash
-set -euo pipefail
-ROOT_HELPER="/usr/local/libexec/omarchy-deep-work-root"
-case "${1:-status}" in
-  start)
-    exec sudo -n "$ROOT_HELPER" start
-    ;;
-  status)
-    exec sudo -n "$ROOT_HELPER" status
-    ;;
-  *)
-    echo "Usage: omarchy-deep-work {start|status}" >&2
-    exit 2
-    ;;
-esac
+#!/usr/bin/env python3
+import json
+import pathlib
+import re
+import subprocess
+import sys
+
+ROOT_HELPER = "/usr/local/libexec/omarchy-deep-work-root"
+CONFIG = pathlib.Path.home() / ".config/omarchy-deep-work/config.json"
+DOMAIN_RE = re.compile(r"^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$")
+
+def clean_config(data):
+    if not isinstance(data, dict):
+        raise ValueError("Configuration must be a JSON object.")
+    focus = int(data.get("focus_minutes", 90))
+    rest = int(data.get("rest_minutes", 15))
+    if not 1 <= focus <= 240 or not 1 <= rest <= 60:
+        raise ValueError("Focus must be 1-240 minutes and rest 1-60 minutes.")
+    sites = []
+    seen = set()
+    for item in data.get("sites", []):
+        domain = str(item.get("domain", "")).strip().lower().rstrip(".")
+        if not DOMAIN_RE.fullmatch(domain):
+            raise ValueError(f"Invalid domain: {domain}")
+        if domain not in seen:
+            sites.append({"domain": domain, "enabled": item.get("enabled") is True})
+            seen.add(domain)
+    return {"focus_minutes": focus, "rest_minutes": rest,
+            "auto_cycle": data.get("auto_cycle") is True, "sites": sites}
+
+def load_config():
+    if CONFIG.exists():
+        return clean_config(json.loads(CONFIG.read_text()))
+    defaults = []
+    source = pathlib.Path("/etc/omarchy-deep-work/blocked-sites.txt")
+    if source.exists():
+        for raw in source.read_text().splitlines():
+            domain = raw.strip().lower()
+            if domain and not domain.startswith("#"):
+                defaults.append({"domain": domain.removeprefix("*."), "enabled": True})
+    return clean_config({"focus_minutes": 90, "rest_minutes": 15,
+                         "auto_cycle": True, "sites": defaults})
+
+def save_config(raw):
+    data = clean_config(json.loads(raw))
+    CONFIG.parent.mkdir(parents=True, exist_ok=True)
+    temp = CONFIG.with_suffix(".json.tmp")
+    temp.write_text(json.dumps(data, indent=2) + "\n")
+    temp.replace(CONFIG)
+    print(json.dumps({"ok": True}))
+
+def main():
+    command = sys.argv[1] if len(sys.argv) > 1 else "status"
+    if command == "config":
+        print(json.dumps(load_config()))
+    elif command == "save-config" and len(sys.argv) == 3:
+        save_config(sys.argv[2])
+    elif command in ("start", "status", "stop"):
+        result = subprocess.run(["sudo", "-n", ROOT_HELPER, command])
+        raise SystemExit(result.returncode)
+    else:
+        raise SystemExit("Usage: omarchy-deep-work {start|status|stop|config|save-config JSON}")
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (ValueError, json.JSONDecodeError, OSError) as error:
+        print(str(error), file=sys.stderr)
+        raise SystemExit(1)
