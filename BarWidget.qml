@@ -10,6 +10,7 @@ BarWidget {
   property bool active: false
   property string phase: "OFF"
   property int remaining: 0
+  readonly property int sessionDuration: (phase === "REST" ? restMinutes : focusMinutes) * 60
   property int focusMinutes: 90
   property int restMinutes: 15
   property bool autoCycle: true
@@ -172,8 +173,8 @@ BarWidget {
     anchor.item: button
     anchor.edges: Edges.Bottom | Edges.Right
     anchor.gravity: Edges.Bottom | Edges.Right
-    width: 390
-    height: 650
+    implicitWidth: 390
+    implicitHeight: 700
     visible: false
     grabFocus: true
     color: "transparent"
@@ -204,29 +205,51 @@ BarWidget {
             font.bold: true
           }
 
-          Rectangle {
+          Item {
             width: parent.width
-            height: 94
-            radius: 4
-            color: "#151515"
-            border.color: "#f08c24"
-            border.width: 1
+            height: 206
+
+            CircularProgress {
+              anchors.centerIn: parent
+              width: 188
+              height: 188
+              progress: root.active && root.sessionDuration > 0
+                ? Math.max(0, Math.min(1, 1 - root.remaining / root.sessionDuration))
+                : 0
+              trackColor: "#343944"
+              fillColor: root.phase === "REST" ? "#58b99a" : "#f08c24"
+              strokeWidth: 9
+            }
+
             Column {
               anchors.centerIn: parent
               spacing: 5
               Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: root.active ? root.phase : "INACTIVO"
-                color: root.active ? "#8bd5a5" : "#a8abb5"
-                font.family: "monospace"; font.pixelSize: 11
+                text: root.active ? (root.phase === "REST" ? "DESCANSO" : "FOCUS") : "DEEP WORK"
+                color: root.phase === "REST" ? "#58b99a" : "#f08c24"
+                font.family: "sans-serif"
+                font.pixelSize: 12
+                font.bold: true
+                font.letterSpacing: 1.4
+              }
+              Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: root.active
+                  ? Math.floor(root.remaining / 60).toString().padStart(2, "0") + ":" + (root.remaining % 60).toString().padStart(2, "0")
+                  : "--:--"
+                color: "#ffffff"
+                font.family: "sans-serif"
+                font.pixelSize: 35
                 font.bold: true
               }
               Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: Math.floor(root.remaining / 60).toString().padStart(2, "0") + ":" + (root.remaining % 60).toString().padStart(2, "0")
-                color: "#ffffff"
-                font.family: "monospace"; font.pixelSize: 30
-                font.bold: true
+                text: root.active ? "TIEMPO RESTANTE" : "SESIÓN INACTIVA"
+                color: "#9298a5"
+                font.family: "sans-serif"
+                font.pixelSize: 9
+                font.letterSpacing: 1
               }
             }
           }
