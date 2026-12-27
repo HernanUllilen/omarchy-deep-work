@@ -314,79 +314,57 @@ BarWidget {
 
           Rectangle { width: parent.width; height: 1; color: "#3a3a3a" }
 
-          Row {
+          Rectangle {
+            id: sitesButton
             width: parent.width
-            Text {
-              text: "PÁGINAS BLOQUEADAS"
-              color: "#f5f5f5"; font.family: "monospace"; font.pixelSize: 12; font.bold: true
-              anchors.verticalCenter: parent.verticalCenter
-            }
-            Item { width: 1; height: 1 }
-          }
-
-          Column {
-            width: parent.width
-            spacing: 7
-            Repeater {
-              model: root.sites
-              delegate: Row {
-                required property var modelData
-                required property int index
-                width: panel.width
-                height: 31
-                spacing: 8
+            height: 54
+            radius: 8
+            color: sitesMouse.containsMouse ? "#292d36" : "#222630"
+            border.color: "#3a414d"
+            Row {
+              anchors.fill: parent
+              anchors.leftMargin: 13
+              anchors.rightMargin: 13
+              spacing: 8
+              Column {
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 3
                 Text {
-                  width: parent.width - 104
-                  text: modelData.domain
-                  color: "#e6e6e6"; font.family: "monospace"; font.pixelSize: 12
-                  anchors.verticalCenter: parent.verticalCenter
-                  elide: Text.ElideRight
-                }
-                Rectangle {
-                  width: 44; height: 24; radius: 12
-                  color: modelData.enabled ? "#16a36a" : "#555b66"
-                  anchors.verticalCenter: parent.verticalCenter
-                  Rectangle {
-                    width: 18; height: 18; radius: 9; y: 3
-                    x: modelData.enabled ? 23 : 3
-                    color: "white"
-                  }
-                  MouseArea { anchors.fill: parent; onClicked: root.toggleSite(index) }
+                  text: "PÁGINAS BLOQUEADAS"
+                  color: "#f5f5f5"
+                  font.family: "monospace"
+                  font.pixelSize: 12
+                  font.bold: true
                 }
                 Text {
-                  text: "×"; color: "#b8b8b8"; font.family: "monospace"; font.pixelSize: 18
-                  width: 20; horizontalAlignment: Text.AlignHCenter
-                  anchors.verticalCenter: parent.verticalCenter
-                  MouseArea { anchors.fill: parent; onClicked: root.removeSite(index) }
+                  text: root.sites.length + " dominios configurados"
+                  color: "#9298a5"
+                  font.family: "monospace"
+                  font.pixelSize: 10
                 }
               }
-            }
-          }
-
-          Row {
-            width: parent.width
-            spacing: 7
-            Rectangle {
-              width: parent.width - 76; height: 36; radius: 7
-              color: "#1b1b1b"; border.color: "#494949"
-              TextInput {
-                anchors.fill: parent; anchors.margins: 9
-                text: root.newDomain
-                onTextEdited: root.newDomain = text
-                color: "#ffffff"; font.family: "monospace"; font.pixelSize: 12
-                onAccepted: root.addSite()
+              Item { width: 1; height: 1 }
+              Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: "›"
+                color: "#f08c24"
+                font.pixelSize: 25
               }
             }
-            Rectangle {
-              width: 69; height: 36; radius: 7; color: "#f08c24"
-              Text { anchors.centerIn: parent; text: "Añadir"; color: "white"; font.family: "monospace"; font.pixelSize: 11; font.bold: true }
-              MouseArea { anchors.fill: parent; onClicked: root.addSite() }
+            MouseArea {
+              id: sitesMouse
+              anchors.fill: parent
+              hoverEnabled: true
+              onClicked: {
+                root.loadConfig()
+                sitesPopup.visible = true
+              }
             }
           }
 
           Text {
-            text: "Los cambios se guardan en tu configuración personal."
-            color: "#858585"; font.family: "monospace"; font.pixelSize: 10; wrapMode: Text.WordWrap
+            text: root.saveMessage
+            color: "#f08c24"; font.family: "monospace"; font.pixelSize: 10
             width: parent.width
           }
 
@@ -426,4 +404,221 @@ BarWidget {
       }
     }
   }
+  
+  PopupWindow {
+    id: sitesPopup
+    anchor.item: sitesButton
+    anchor.edges: Edges.Bottom | Edges.Right
+    anchor.gravity: Edges.Bottom | Edges.Right
+    implicitWidth: 390
+    implicitHeight: 610
+    visible: false
+    grabFocus: true
+    color: "transparent"
+
+    Rectangle {
+      anchors.fill: parent
+      radius: 12
+      color: "#191b22"
+      border.color: "#343944"
+      border.width: 1
+
+      Column {
+        anchors.fill: parent
+        anchors.margins: 18
+        spacing: 12
+
+        Row {
+          width: parent.width
+          spacing: 8
+          Text {
+            text: "PÁGINAS BLOQUEADAS"
+            color: "#f5f5f5"
+            font.family: "monospace"
+            font.pixelSize: 15
+            font.bold: true
+            anchors.verticalCenter: parent.verticalCenter
+          }
+          Item { width: 1; height: 1 }
+          Text {
+            text: "×"
+            color: "#b8b8b8"
+            font.pixelSize: 22
+            anchors.verticalCenter: parent.verticalCenter
+            MouseArea { anchors.fill: parent; anchors.margins: -8; onClicked: sitesPopup.visible = false }
+          }
+        }
+
+        Text {
+          text: "Administra los sitios que se bloquearán durante Focus."
+          color: "#9298a5"
+          font.family: "monospace"
+          font.pixelSize: 10
+          width: parent.width
+          wrapMode: Text.WordWrap
+        }
+
+        Rectangle { width: parent.width; height: 1; color: "#3a3a3a" }
+
+        Flickable {
+          id: sitesFlick
+          width: parent.width
+          height: parent.height - 155
+          contentWidth: width
+          contentHeight: sitesColumn.implicitHeight
+          clip: true
+
+          Column {
+            id: sitesColumn
+            width: parent.width
+            spacing: 7
+
+            Repeater {
+              model: root.sites
+              delegate: Row {
+                required property var modelData
+                required property int index
+                width: sitesColumn.width
+                height: 34
+                spacing: 8
+
+                Text {
+                  width: parent.width - 104
+                  text: modelData.domain
+                  color: "#e6e6e6"
+                  font.family: "monospace"
+                  font.pixelSize: 12
+                  anchors.verticalCenter: parent.verticalCenter
+                  elide: Text.ElideRight
+                }
+
+                Rectangle {
+                  width: 44
+                  height: 24
+                  radius: 12
+                  color: modelData.enabled ? "#16a36a" : "#555b66"
+                  anchors.verticalCenter: parent.verticalCenter
+                  Rectangle {
+                    width: 18
+                    height: 18
+                    radius: 9
+                    y: 3
+                    x: modelData.enabled ? 23 : 3
+                    color: "white"
+                  }
+                  MouseArea { anchors.fill: parent; onClicked: root.toggleSite(index) }
+                }
+
+                Text {
+                  text: "×"
+                  color: "#b8b8b8"
+                  font.family: "monospace"
+                  font.pixelSize: 18
+                  width: 20
+                  horizontalAlignment: Text.AlignHCenter
+                  anchors.verticalCenter: parent.verticalCenter
+                  MouseArea { anchors.fill: parent; onClicked: root.removeSite(index) }
+                }
+              }
+            }
+
+            Text {
+              visible: root.sites.length === 0
+              text: "No hay dominios configurados."
+              color: "#9298a5"
+              font.family: "monospace"
+              font.pixelSize: 11
+              padding: 10
+            }
+          }
+        }
+
+        Row {
+          width: parent.width
+          spacing: 7
+          Rectangle {
+            width: parent.width - 76
+            height: 36
+            radius: 7
+            color: "#1b1b1b"
+            border.color: "#494949"
+            TextInput {
+              anchors.fill: parent
+              anchors.margins: 9
+              text: root.newDomain
+              onTextEdited: root.newDomain = text
+              color: "#ffffff"
+              font.family: "monospace"
+              font.pixelSize: 12
+              onAccepted: root.addSite()
+            }
+          }
+          Rectangle {
+            width: 69
+            height: 36
+            radius: 7
+            color: "#f08c24"
+            Text {
+              anchors.centerIn: parent
+              text: "Añadir"
+              color: "white"
+              font.family: "monospace"
+              font.pixelSize: 11
+              font.bold: true
+            }
+            MouseArea { anchors.fill: parent; onClicked: root.addSite() }
+          }
+        }
+
+        Text {
+          text: "Los cambios se guardan en tu configuración personal."
+          color: "#858585"
+          font.family: "monospace"
+          font.pixelSize: 10
+          width: parent.width
+          wrapMode: Text.WordWrap
+        }
+
+        Row {
+          width: parent.width
+          spacing: 8
+          Rectangle {
+            width: (parent.width - 8) / 2
+            height: 40
+            radius: 8
+            color: "#292929"
+            Text {
+              anchors.centerIn: parent
+              text: "Cerrar"
+              color: "white"
+              font.family: "monospace"
+              font.pixelSize: 11
+            }
+            MouseArea { anchors.fill: parent; onClicked: sitesPopup.visible = false }
+          }
+          Rectangle {
+            width: (parent.width - 8) / 2
+            height: 40
+            radius: 8
+            color: "#17834f"
+            Text {
+              anchors.centerIn: parent
+              text: "Guardar ajustes"
+              color: "white"
+              font.family: "monospace"
+              font.pixelSize: 11
+            }
+            MouseArea {
+              anchors.fill: parent
+              onClicked: {
+                root.saveConfig()
+                sitesPopup.visible = false
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
 }
