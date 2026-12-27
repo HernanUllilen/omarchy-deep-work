@@ -180,9 +180,9 @@ BarWidget {
 
     Rectangle {
       anchors.fill: parent
-      radius: 14
-      color: "#17191f"
-      border.color: "#3a3d46"
+      radius: 5
+      color: "#101010"
+      border.color: "#f08c24"
       border.width: 1
 
       Flickable {
@@ -199,16 +199,18 @@ BarWidget {
 
           Text {
             text: "OMARCHY DEEP WORK"
-            color: "#f2f3f5"
-            font.pixelSize: 16
+            color: "#f5f5f5"
+            font.family: "monospace"; font.pixelSize: 16
             font.bold: true
           }
 
           Rectangle {
             width: parent.width
             height: 94
-            radius: 10
-            color: "#242832"
+            radius: 4
+            color: "#151515"
+            border.color: "#f08c24"
+            border.width: 1
             Column {
               anchors.centerIn: parent
               spacing: 5
@@ -216,14 +218,14 @@ BarWidget {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: root.active ? root.phase : "INACTIVO"
                 color: root.active ? "#8bd5a5" : "#a8abb5"
-                font.pixelSize: 11
+                font.family: "monospace"; font.pixelSize: 11
                 font.bold: true
               }
               Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: Math.floor(root.remaining / 60).toString().padStart(2, "0") + ":" + (root.remaining % 60).toString().padStart(2, "0")
                 color: "#ffffff"
-                font.pixelSize: 30
+                font.family: "monospace"; font.pixelSize: 30
                 font.bold: true
               }
             }
@@ -235,14 +237,14 @@ BarWidget {
             Column {
               width: (parent.width - 10) / 2
               spacing: 5
-              Text { text: "FOCUS (min)"; color: "#aeb2bd"; font.pixelSize: 11 }
+              Text { text: "FOCUS (min)"; color: "#b8b8b8"; font.family: "monospace"; font.pixelSize: 11 }
               Rectangle {
                 width: parent.width; height: 38; radius: 7
-                color: "#242832"; border.color: "#414652"
+                color: "#1b1b1b"; border.color: "#494949"
                 TextInput {
                   anchors.fill: parent; anchors.margins: 9
                   text: String(root.focusMinutes)
-                  color: "#ffffff"; font.pixelSize: 15
+                  color: "#ffffff"; font.family: "monospace"; font.pixelSize: 15
                   validator: IntValidator { bottom: 1; top: 240 }
                   onTextEdited: root.focusMinutes = Number(text)
                 }
@@ -251,14 +253,14 @@ BarWidget {
             Column {
               width: (parent.width - 10) / 2
               spacing: 5
-              Text { text: "DESCANSO (min)"; color: "#aeb2bd"; font.pixelSize: 11 }
+              Text { text: "DESCANSO (min)"; color: "#b8b8b8"; font.family: "monospace"; font.pixelSize: 11 }
               Rectangle {
                 width: parent.width; height: 38; radius: 7
-                color: "#242832"; border.color: "#414652"
+                color: "#1b1b1b"; border.color: "#494949"
                 TextInput {
                   anchors.fill: parent; anchors.margins: 9
                   text: String(root.restMinutes)
-                  color: "#ffffff"; font.pixelSize: 15
+                  color: "#ffffff"; font.family: "monospace"; font.pixelSize: 15
                   validator: IntValidator { bottom: 1; top: 60 }
                   onTextEdited: root.restMinutes = Number(text)
                 }
@@ -272,14 +274,14 @@ BarWidget {
             Text {
               width: parent.width - 62
               text: "Repetir ciclos automáticamente"
-              color: "#e5e7eb"; font.pixelSize: 12
+              color: "#e6e6e6"; font.family: "monospace"; font.pixelSize: 12
               anchors.verticalCenter: parent.verticalCenter
             }
             Rectangle {
               width: 48; height: 26; radius: 13
               color: root.autoCycle ? "#16a36a" : "#555b66"
               Rectangle {
-                width: 20; height: 20; radius: 10; y: 3
+                width: 20; height: 20; radius: 4; y: 3
                 x: root.autoCycle ? 25 : 3
                 color: "white"
               }
@@ -287,13 +289,13 @@ BarWidget {
             }
           }
 
-          Rectangle { width: parent.width; height: 1; color: "#383c46" }
+          Rectangle { width: parent.width; height: 1; color: "#3a3a3a" }
 
           Row {
             width: parent.width
             Text {
               text: "PÁGINAS BLOQUEADAS"
-              color: "#f2f3f5"; font.pixelSize: 12; font.bold: true
+              color: "#f5f5f5"; font.family: "monospace"; font.pixelSize: 12; font.bold: true
               anchors.verticalCenter: parent.verticalCenter
             }
             Item { width: 1; height: 1 }
@@ -313,7 +315,7 @@ BarWidget {
                 Text {
                   width: parent.width - 104
                   text: modelData.domain
-                  color: "#e4e6eb"; font.pixelSize: 12
+                  color: "#e6e6e6"; font.family: "monospace"; font.pixelSize: 12
                   anchors.verticalCenter: parent.verticalCenter
                   elide: Text.ElideRight
                 }
@@ -329,7 +331,7 @@ BarWidget {
                   MouseArea { anchors.fill: parent; onClicked: root.toggleSite(index) }
                 }
                 Text {
-                  text: "×"; color: "#aeb2bd"; font.pixelSize: 18
+                  text: "×"; color: "#b8b8b8"; font.family: "monospace"; font.pixelSize: 18
                   width: 20; horizontalAlignment: Text.AlignHCenter
                   anchors.verticalCenter: parent.verticalCenter
                   MouseArea { anchors.fill: parent; onClicked: root.removeSite(index) }
@@ -343,25 +345,25 @@ BarWidget {
             spacing: 7
             Rectangle {
               width: parent.width - 76; height: 36; radius: 7
-              color: "#242832"; border.color: "#414652"
+              color: "#1b1b1b"; border.color: "#494949"
               TextInput {
                 anchors.fill: parent; anchors.margins: 9
                 text: root.newDomain
                 onTextEdited: root.newDomain = text
-                color: "#ffffff"; font.pixelSize: 12
+                color: "#ffffff"; font.family: "monospace"; font.pixelSize: 12
                 onAccepted: root.addSite()
               }
             }
             Rectangle {
-              width: 69; height: 36; radius: 7; color: "#3b82f6"
-              Text { anchors.centerIn: parent; text: "Añadir"; color: "white"; font.pixelSize: 11; font.bold: true }
+              width: 69; height: 36; radius: 7; color: "#f08c24"
+              Text { anchors.centerIn: parent; text: "Añadir"; color: "white"; font.family: "monospace"; font.pixelSize: 11; font.bold: true }
               MouseArea { anchors.fill: parent; onClicked: root.addSite() }
             }
           }
 
           Text {
             text: "Los cambios se guardan en tu configuración personal."
-            color: "#9298a5"; font.pixelSize: 10; wrapMode: Text.WordWrap
+            color: "#858585"; font.family: "monospace"; font.pixelSize: 10; wrapMode: Text.WordWrap
             width: parent.width
           }
 
@@ -374,7 +376,7 @@ BarWidget {
               Text {
                 anchors.centerIn: parent
                 text: root.active ? "Terminar" : "Iniciar Focus"
-                color: "white"; font.pixelSize: 12; font.bold: true
+                color: "white"; font.family: "monospace"; font.pixelSize: 12; font.bold: true
               }
               MouseArea {
                 anchors.fill: parent
@@ -386,15 +388,15 @@ BarWidget {
             }
             Rectangle {
               width: (parent.width - 8) / 2; height: 40; radius: 8
-              color: "#343944"
-              Text { anchors.centerIn: parent; text: "Guardar ajustes"; color: "white"; font.pixelSize: 11 }
+              color: "#292929"
+              Text { anchors.centerIn: parent; text: "Guardar ajustes"; color: "white"; font.family: "monospace"; font.pixelSize: 11 }
               MouseArea { anchors.fill: parent; onClicked: root.saveConfig() }
             }
           }
 
           Text {
             text: root.saveMessage
-            color: "#9ca3af"; font.pixelSize: 10
+            color: "#f08c24"; font.family: "monospace"; font.pixelSize: 10
             width: parent.width
           }
         }
