@@ -7,7 +7,7 @@ import sys
 
 ROOT_HELPER = "/usr/local/libexec/omarchy-deep-work-root"
 CONFIG = pathlib.Path.home() / ".config/omarchy-deep-work/config.json"
-DOMAIN_RE = re.compile(r"^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$")
+DOMAIN_RE = re.compile(r"^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$")
 
 def clean_config(data):
     if not isinstance(data, dict):
