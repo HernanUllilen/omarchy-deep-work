@@ -143,7 +143,7 @@ BarWidget {
   }
 
   Timer {
-    interval: 1000
+    interval: 5000
     running: true
     repeat: true
     onTriggered: root.refreshStatus()
@@ -349,7 +349,6 @@ BarWidget {
                 text: root.newDomain
                 onTextEdited: root.newDomain = text
                 color: "#ffffff"; font.pixelSize: 12
-                placeholderText: "ejemplo.com"
                 onAccepted: root.addSite()
               }
             }
