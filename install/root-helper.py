@@ -12,7 +12,7 @@ HOSTS = pathlib.Path("/etc/hosts")
 STATE = pathlib.Path("/run/omarchy-deep-work.json")
 BEGIN = "# BEGIN OMARCHY DEEP WORK"
 END = "# END OMARCHY DEEP WORK"
-DOMAIN_RE = re.compile(r"^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$")
+DOMAIN_RE = re.compile(r"^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$")
 
 def valid_domains(values):
     result = []
